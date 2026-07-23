@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: boligmonitor-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: boligmonitor
+      POSTGRES_USER: boliguser
+      POSTGRES_PASSWORD: boligpass
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boliguser -d boligmonitor"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
